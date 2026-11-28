@@ -136,8 +136,8 @@ mod tests {
         assert_eq!(day(20_736), "2026-10-10");
         assert_eq!(date(std::time::UNIX_EPOCH - std::time::Duration::from_secs(86_400)), "1970-01-01");
         // Past chrono's range keeps the proleptic Gregorian date, not the epoch (old `civil_from_days`).
-        // Windows cannot represent this date as SystemTime. Exercise calendar conversion
-        // directly on every platform, keeping ordinary SystemTime/date formatting above.
+        // Checked on the day count: Windows' SystemTime ends in the year 30828, so building that
+        // SystemTime panics there.
         assert_eq!(civil_from_days(115_740_740), (318_857, 5, 20));
         assert_eq!(civil_from_days((u64::MAX / 2) / 86_400), (292_277_026_596, 12, 4));
         // Windows' SystemTime can't hold u64::MAX / 2 seconds, so it is only checked where it exists.

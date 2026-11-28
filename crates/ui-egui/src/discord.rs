@@ -105,7 +105,7 @@ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
     let mut apply = false;
     let mut cancel = false;
     egui::Window::new(crate::tl!("Discord Rich Presence"))
-        .id(egui::Id::new("discord-presence"))
+        .id(egui::Id::unique("discord-presence"))
         .open(open)
         .resizable(false)
         .collapsible(false)

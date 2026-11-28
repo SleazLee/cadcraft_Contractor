@@ -15,6 +15,32 @@ fn board(s: &mut Session, p: Value) -> Handle {
 }
 
 #[test]
+fn switching_or_saving_a_block_cannot_replace_generated_framing() {
+    let mut s = session();
+    let member = board(&mut s, json!({"start":[0,0],"end":[120,0],"size":"2x10"}));
+    let name = match &s.doc().unwrap().entity(member).unwrap().kind {
+        EntityKind::Insert(insert) => insert.block.clone(),
+        _ => panic!("member must be a block reference"),
+    };
+    s.execute("bedit", &json!({"name":"Ordinary", "create":true})).unwrap();
+    s.execute("line", &json!({"points":[[0,0],[10,10]]})).unwrap();
+    let before = s.doc().unwrap().clone();
+    let host = s.state().unwrap().drawing().clone();
+    for (command, params) in
+        [("bedit", json!({"name":name,"save":true})), ("bedit", json!({"name":name,"check":true})), ("bsaveas", json!({"name":name,"replace":true}))]
+    {
+        let error = s.execute(command, &params).unwrap_err();
+        assert!(error.to_string().contains("Contractor properties"), "{error}");
+        assert_eq!(s.state().unwrap().block_editor(), Some("Ordinary"));
+        assert!(s.state().unwrap().block_unsaved());
+        assert_eq!(&before, s.doc().unwrap());
+        assert_eq!(&host, s.state().unwrap().drawing());
+    }
+    s.execute("bclose", &json!({"save":false})).unwrap();
+    assert!(model::resolve(s.doc().unwrap(), member).is_ok());
+}
+
+#[test]
 fn blockreplace_preserves_generated_member_geometry_and_metadata() {
     let mut s = session();
     let source = board(&mut s, json!({"start":[0,0],"end":[120,0],"size":"2x10"}));
@@ -38,6 +64,25 @@ fn blockreplace_preserves_generated_member_geometry_and_metadata() {
     assert_eq!(model::members(s.doc().unwrap()).len(), 2);
     assert!(model::resolve(s.doc().unwrap(), source).is_ok());
     assert!(model::resolve(s.doc().unwrap(), target).is_ok());
+}
+
+#[test]
+fn clipped_members_keep_their_metadata_without_being_rebuilt() {
+    let mut s = session();
+    let h = board(&mut s, json!({"start":[0,0],"end":[120,0],"size":"2x10","bottom":11.25}));
+    let original = model::resolve(s.doc().unwrap(), h).unwrap().record;
+    s.execute("xclip", &json!({"handle":h.hex(),"rectangle":[[20,-1],[60,1]]})).unwrap();
+    let before = s.doc().unwrap().clone();
+    assert!(model::resolve(s.doc().unwrap(), h).is_err());
+    assert!(model::tagged(s.doc().unwrap().entity(h).unwrap()));
+    assert!(s.execute("contractor.set", &json!({"handle":h.hex(),"size":"2x12"})).is_err());
+    assert_eq!(&before, s.doc().unwrap());
+    s.execute("xclip", &json!({"handle":h.hex(),"option":"delete"})).unwrap();
+    assert_eq!(model::resolve(s.doc().unwrap(), h).unwrap().record, original);
+    s.execute("u", &json!({})).unwrap();
+    assert!(model::resolve(s.doc().unwrap(), h).is_err());
+    s.execute("redo", &json!({})).unwrap();
+    assert_eq!(model::resolve(s.doc().unwrap(), h).unwrap().record, original);
 }
 
 #[test]

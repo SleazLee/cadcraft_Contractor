@@ -355,6 +355,7 @@ pub fn add(d: &mut Drawing, r: MemberRecord, at: Vec3, rotation: f64, mut common
         rows: 1,
         col_spacing: 0.0,
         row_spacing: 0.0,
+        clip: None,
     };
     validate_geometry(&Member { handle: Handle(0), record: r.clone(), insert: pose })?;
     if d.model.len() >= MAX_MEMBERS {
@@ -382,6 +383,7 @@ pub fn add(d: &mut Drawing, r: MemberRecord, at: Vec3, rotation: f64, mut common
             rows: 1,
             col_spacing: 0.0,
             row_spacing: 0.0,
+            clip: None,
         }),
     });
     Ok(h)
@@ -452,6 +454,9 @@ pub fn resolve(d: &Drawing, h: Handle) -> Result<Member> {
     let EntityKind::Insert(i) = &e.kind else {
         return Err(invalid("Contractor metadata requires a block reference"));
     };
+    if i.clip.is_some() {
+        return Err(invalid("clipped framing reference; kept as ordinary CAD geometry"));
+    }
     if e.common.extrusion != Vec3::Z {
         return Err(invalid("sloped framing is not supported in v1; kept as ordinary CAD geometry"));
     }

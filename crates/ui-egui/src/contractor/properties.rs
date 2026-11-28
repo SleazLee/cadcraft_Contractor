@@ -156,7 +156,7 @@ fn field(ui: &mut egui::Ui, d: &mut Draft, key: &str, label: &str) {
 fn choice(ui: &mut egui::Ui, id: &str, value: &mut String, items: &[(&str, &str)]) -> bool {
     let old = value.clone();
     let label = items.iter().find(|(v, _)| *v == value).map(|(_, label)| *label).unwrap_or("Varies");
-    egui::ComboBox::from_id_salt(id).selected_text(label).width(145.0).show_ui(ui, |ui| {
+    craft_ui::ComboBox::from_id_salt(id).selected_text(label).width(145.0).show_ui(ui, |ui| {
         for (v, label) in items {
             ui.selectable_value(value, (*v).into(), *label);
         }
