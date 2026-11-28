@@ -69,6 +69,12 @@ Discord-only desktop checks pass, as do all 10 feature-disabled workspace tests.
 application checks for WASM with Contractor enabled and disabled. The existing three WASM
 worker-helper dead-code warnings are unchanged.
 
+GitHub's current shared documentation checker retires the release's old generated
+`craft-house-rules` blocks (RFC-0072). Root `AGENTS.md` now uses the canonical `craft-agents`
+block at craft-contrib `0f2dcc3308931aaeaf4869521ffaed69f1a2a051`. The generator/checker validates
+it, and all local project and Contractor notes outside the generated block remain unchanged.
+This follow-up changes documentation only; the verified Windows executables are unchanged.
+
 ## 2026-10-28 — Contractor v1.3.1 drawing stability
 
 Contractor v1.3 could exit while drawing or deleting in an existing drawing. The captured
