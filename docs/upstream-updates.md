@@ -1,5 +1,80 @@
 # Contractor fork upstream updates
 
+## 2026-11-28 — CADCraft 0.20.1 integration
+
+Integrated the latest stable upstream release `v0.20.1`,
+[`7526dc62c14e71b3c8d46e73bbf1fa29ef506af1`](https://github.com/storytold/cadcraft/commit/7526dc62c14e71b3c8d46e73bbf1fa29ef506af1),
+767 upstream commits after the fork's 0.13.0 base. The portable fork build is Contractor v1.4.
+This includes upstream's egui 0.37 migration, guarded UI frames, drawing/command improvements,
+updated IO workers, file-loss reporting, workspace fixes and release infrastructure.
+
+Contractor metadata, independent member properties, joints, collision checks, three views and
+exports remain isolated extensions. The stable `rstar =0.12.2` pin and overlapping-line crash
+regressions are retained; upstream 0.20.1 still requests the 0.13 version that failed them.
+Discord retains the public Application ID, privacy rules, safe FreeBSD descriptor conversion
+and bounded nonblocking IPC.
+
+The small shared hooks follow upstream's module refactoring: member tool state is now in
+`engine/src/doc_state.rs`, transform/3D scale guards in `cmd/modify/transform.rs`, world-coordinate
+explosion in `cmd/modify/explode.rs`, and synchronous presentation in `ui-egui/src/canvas/list.rs`.
+The existing rebuild worker still creates presentation geometry for background view changes.
+Generated-block refusal is centralized in `engine/src/blockedit.rs` so BEDIT checks a switch
+before closing the current editor. BSAVEAS checks the host drawing before replacing a block;
+a regression covers refused switches/replacements while an ordinary block has unsaved edits.
+
+The desktop polls Discord once on the first logic pass, including hidden ticks, and clears
+activity during normal shutdown. The Contractor `ui.render` branch uses upstream's atomic
+file delivery and created-folder reporting. Optional feature forwarding remains explicit.
+The native update descriptor checks `SleazLee/cadcraft_Contractor` releases; keep this override
+when merging upstream so a stock upstream installer cannot replace the framing extension.
+Future self-update assets must follow craft-update's `cadcraft-<version>-<platform>` naming.
+No fork releases are published yet, so automatic startup checks remain disabled; manual Help
+checks still target the fork. Release tags must use the Cargo/upstream version for comparison;
+the Contractor v1.4 label identifies this portable build.
+New members have no upstream XCLIP boundary. Clipped references retain their source geometry
+and metadata as ordinary CAD objects, and a regression verifies that removing the clip restores
+Contractor recognition without rewriting the member.
+
+Upstream now requires complete Chinese command/menu coverage. Contractor's Chinese entries
+stay in its own catalog, and Discord's Chinese UI strings follow its existing Ukrainian catalog
+integration. Command IDs and drawing metadata are unchanged. The CLI loopback integration
+fixture now finishes its reply and waits for the client to close, with a bounded read timeout,
+before dropping cloned sockets. An intermittent Windows loopback timeout was reproduced with
+the prior fixture; the updated fixture passes 20 repeated runs of all 25 CLI integration tests,
+without retries or relaxed assertions.
+
+The optimized Windows desktop reports `cadcraft 0.20.1 (contractor-v1.4)`. The synthetic
+31-member floor passes individual piling-depth edits, unchanged unselected members, undo,
+and native DWG save/reopen with all member handles and elevations retained. Plan, Engineering,
+3D and piling Properties were visually inspected. The real Discord desktop client acknowledges
+connection, opt-out and reconnection; the test restores the previous sharing settings.
+
+The engineering PDF is one ANSI D landscape page (2448 × 1584 points) at 1:48. All 19 joist
+axes measure 432 points for 288 drawing inches. Full-page and detail renders were inspected
+for clipping and annotation overlap. The optimized app passes command-line and mouse drawing,
+deletion and undo/redo on a separate copy of the reported project, including Delete on eight
+existing lines and switching through all Contractor views. Original and copy hashes remain
+unchanged. Empty and dense synthetic drawings pass the same editing checks. No private
+drawing, project-derived fixture or screenshot is committed or packaged.
+
+The production Discord transport and its Unix regression compile with warning-free Clippy
+for both `x86_64-unknown-freebsd` and `aarch64-unknown-freebsd`, using locked socket2 0.6.5.
+These are cross-compilation checks, not full FreeBSD desktop runtime tests.
+
+`cargo xtask ci` passes all seven gates: formatting, warning-free native Clippy, tests,
+translation reporting, assets, dependency layers and all 12 browser/WASM crate checks.
+All 3,777 runnable native tests pass; 28 upstream cases remain ignored. Native desktop, CLI,
+web, engine, UI and MCP checks pass with default features disabled. Contractor-only and
+Discord-only desktop checks pass, as do all 10 feature-disabled workspace tests. The web
+application checks for WASM with Contractor enabled and disabled. The existing three WASM
+worker-helper dead-code warnings are unchanged.
+
+GitHub's current shared documentation checker retires the release's old generated
+`craft-house-rules` blocks (RFC-0072). Root `AGENTS.md` now uses the canonical `craft-agents`
+block at craft-contrib `0f2dcc3308931aaeaf4869521ffaed69f1a2a051`. The generator/checker validates
+it, and all local project and Contractor notes outside the generated block remain unchanged.
+This follow-up changes documentation only; the verified Windows executables are unchanged.
+
 ## 2026-10-28 — Contractor v1.3.1 drawing stability
 
 Contractor v1.3 could exit while drawing or deleting in an existing drawing. The captured

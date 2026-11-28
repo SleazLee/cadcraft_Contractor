@@ -1,6 +1,6 @@
 # Contractor mode — floor framing
 
-**Status:** v1.1 implemented and validated; upstream 0.13.0 integration tracked in [upstream-updates.md](upstream-updates.md). **Updated:** 2026-10-25.
+**Status:** Contractor v1.4 integrates CADCraft 0.20.1; integration and validation tracked in [upstream-updates.md](upstream-updates.md). **Updated:** 2026-11-28.
 
 Contractor mode adds individual wood members to the existing drawing. Choose the **Contractor** Tool Sets tab. **Plan** shows physical footprints; **3D** shows actual member volumes; **Engineering** shows centroid axes and current elevation labels. Existing drafting, dimensions, layouts, and plot tools remain available. This is drawing geometry, not load analysis or code compliance checking.
 
@@ -73,19 +73,26 @@ Shared integration points, intentionally kept small:
 | Area | Integration |
 |---|---|
 | Workspace manifests | Optional dependency and feature forwarding; layer-table entry |
-| Engine registry / DocState | Command registration and per-document tool preferences |
-| Modify / Properties / block editing | Reject unsupported resizing; protect generated definitions in BEDIT, REFEDIT and BLOCKREPLACE; explode recognized members with full world coordinates |
+| Engine registry / DocState | Command registration in `cmd.rs` and per-document tool preferences in `doc_state.rs` |
+| Modify / Properties / block editing | Guard both transform and spatial-scale paths in `cmd/modify/transform.rs`; protect generated definitions in BEDIT, BSAVEAS, REFEDIT and BLOCKREPLACE; centralize BEDIT switch preflight in `blockedit::refusal`, check BSAVEAS against the host drawing, and explode members in full world coordinates |
 | File adapter | Reuse atomic native storage / browser delivery and installed IO hooks |
 | CadApp / Tool Sets / Properties | Contractor state, renderer setup, third tab, specialized Properties body and friendly member type labels |
 | Desktop workspace persistence | Accept Contractor as a saved tab; use Drafting when reading that preference with the feature disabled; use the host's docking validation adapter |
-| Display-time translator | Merge the Contractor reference-locale catalog; upstream entries win |
-| Canvas / rebuild / control | 3D dispatch, member picks for reference prompts and presentation-only engineering annotations |
+| Display-time translator | Merge the Contractor catalogs; retain Ukrainian reference and Chinese menu coverage; upstream entries win |
+| Canvas / rebuild / control | 3D dispatch and member picks; presentation-only engineering annotations in synchronous `canvas/list.rs`, background `canvas/rebuild.rs` and `ui.render`; Contractor PNG delivery uses the shared atomic writer |
 
 After an upstream merge, inspect these points first. Run the Contractor storage/command/UI tests, feature-disabled app checks, and `cargo xtask ci`. Visually inspect the three views and repeat a DWG save/reopen/edit cycle. Do not alter native parity assessments to imply a general-purpose 3D CAD kernel. New materials and section types should extend the isolated model and metadata version deliberately; do not add speculative fields or a second database.
 
 Agent notes live beside the model crate and both adapter modules. Reusable learning for shared crafting standards: put extension metadata on existing graphical entities where possible, verify the actual interchange bridge before designing storage, and keep native fallback geometry when an extension is unavailable. The referenced shared `craftrules` checkout and local `plan/` files were unavailable in this checkout; no shared repository was modified.
 
 ## Validation record
+
+- The 2026-11-28 integration with upstream 0.20.1 passes all seven repository gates,
+  3,777 runnable native tests, 10 feature-disabled workspace tests, and native/browser feature
+  combinations. The final optimized Windows app passes project-copy drawing/deletion and
+  undo/redo, individual piling edits, all three views and native DWG reopening. The 1:48 PDF
+  retains nineteen 432-point joist axes on ANSI D landscape. See the [update record](upstream-updates.md)
+  for the integration details, existing ignored tests and scoped FreeBSD transport checks.
 
 - The 2026-10-25 upstream 0.13.0 integration passes the Contractor command/storage/UI tests,
   including JSON/interactive BLOCKREPLACE protection. The final optimized desktop retained all
@@ -112,6 +119,7 @@ Agent notes live beside the model crate and both adapter modules. Reusable learn
 
 | Date | Change |
 |---|---|
+| 2026-11-28 | Upstream 0.20.1 integration retains framing and the drawing/deletion crash fix; adapts refactored hooks, BSAVEAS and spatial-scale guards; clipped members preserve metadata as ordinary CAD geometry |
 | 2026-10-25 | Upstream 0.13.0 integration preserves Contractor metadata and editing; workspace validation follows the upstream docking adapter |
 | 2026-10-22 | Upstream 0.11.0 integration retains Contractor model, commands, Properties and member metadata; optional desktop Discord presence is a separate adapter |
 | 2026-10-18 | Item-specific Properties, batch edits, physical unit entry, Above/Below base selection, version 2 square end setbacks and collision checks; future cut-optimization boundary |

@@ -8,4 +8,9 @@ Shared hooks are CadApp state/renderer setup, the third Tool Sets tab and the mo
 
 properties.rs owns item-specific drafts and the regular Properties body. Lumber, post and piling placement defaults are independent. For selected groups, display differing values as Varies and submit only dirty fields, never first-member defaults. Key drafts by drawing UID, revision and all selected handles. Keep physical unit parsing in the engine. Shared palette hooks only dispatch the specialized body and friendly type labels. 3D picks must feed active reference selection prompts as well as normal selection.
 
-Keep extension command/menu translations in i18n.rs. The host translator merges them conditionally and preserves upstream entries. Follow the host's required Ukrainian reference coverage and English fallback policy; never translate command IDs, profile IDs, or stored member data.
+Keep extension command/menu translations in i18n.rs. The host translator merges them conditionally and preserves upstream entries. Follow the host's required Ukrainian reference and Chinese command/menu coverage, with English fallback elsewhere; never translate command IDs, profile IDs, or stored member data.
+
+After 0.20's canvas refactor, synchronous annotations dispatch in canvas/list.rs and background
+annotations remain in canvas/rebuild.rs. The control-channel 3D render uses the host's atomic
+PNG delivery and created-folder response. Native UPDATE_APP.repo points at the Contractor fork;
+preserve that descriptor when merging the upstream updater.

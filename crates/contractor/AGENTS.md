@@ -11,3 +11,7 @@ Version 1's circular pile uses a 32-sided visual mesh and an exact plan circle. 
 Version 2 adds square start/end setbacks for boards. Shape.length is the engineering span; physical cut length subtracts both setbacks. Keep v1 zero-setback geometry byte-compatible and validate both versions. Engineering axes never shrink to the cut ends. Joint placement samples a reference; do not introduce hidden constraints. Collision checks distinguish positive volume overlap from valid surface contact, bound their broad-phase work and handle round pilings analytically. Future cutting optimization consumes physical lengths and must remain a separate module.
 
 Required checks: repeated DXF and DWG round trips for all shapes and representations; centimeter/inch conversions; physical top/bottom and centroid axes; hostile metadata and raster dimensions; depth-order-independent picking. Run cargo xtask ci and feature-disabled checks before committing. Lumber dimensions are numeric facts from PS 20-25 Table 3; descriptions and geometry are original.
+
+CADCraft 0.20 adds INSERT.clip. New members set it to None. A reference with any clip boundary
+is ordinary CAD geometry: preserve its metadata and refuse Contractor regeneration until the
+boundary is removed. The engine regression covers clipping, rejected edits and undo/redo.

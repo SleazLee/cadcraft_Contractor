@@ -9,3 +9,9 @@ The tool preferences are per-document session state, not model geometry. Namespa
 Shared hooks are command registration, DocState tool defaults, transform protection, BEDIT/REFEDIT/BLOCKREPLACE protection, world-coordinate explosion and atomic file delivery. BLOCKREPLACE uses the same protected-block predicate in its shared name validation, for both JSON and interactive calls. The ordinary upstream INSERT explosion is planar; use the model's explosion for recognized Contractor members so elevations and Z scale survive. Document additions in docs/contractor.md. Test both interactive and JSON commands, partial failure, locks, undo/redo, transform safety, and exact-scale plotting.
 
 Length strings have physical unit suffixes; bare numbers use INSUNITS. Normalize before model operations. Batch property edits are atomic and only supplied fields change. depthBelowTop preserves each support's top; base selection moves it without resizing. Reference prompts work in plan and the specialized 3D viewer. Handle both Text and Keyword inputs. Test v2 cut round trips, unaffected members, cancellation, Above/Below, angled joints and collision contacts.
+
+After 0.20's refactor, tool state is in engine/src/doc_state.rs and generic transform/explosion
+hooks are in cmd/modify/{transform,explode}. Both transform_entities and the separate 3D
+scale_entities path must guard nominal members. Block Editor refusal is centralized in
+engine/src/blockedit.rs; BSAVEAS also checks the host drawing, whose model is outside the
+editor's current model. Test refusal before saving/closing a dirty ordinary block.

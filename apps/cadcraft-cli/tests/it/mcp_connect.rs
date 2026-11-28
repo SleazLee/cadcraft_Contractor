@@ -1,8 +1,8 @@
 //! `cadcraft-cli mcp --connect` end to end: a missing address must fail startup instead of
 //! serving drawing edits from a headless session (#103); a real address still bridges.
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::TcpListener;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{Shutdown, TcpListener};
 use std::process::{Command, Output, Stdio};
 
 use serde_json::{Value, json};
@@ -33,12 +33,15 @@ fn replies(out: &Output) -> Vec<Value> {
 #[test]
 fn connect_without_address_fails_before_serving() {
     let input = format!("{INIT}\n{CIRCLE}\n");
-    for args in [&["--connect"][..], &["--connect", ""], &["--connect", "--foo"]] {
+    // clap names an unknown flag rather than the value it left missing.
+    for (args, named) in
+        [(&["--connect"][..], "--connect <HOST:PORT>"), (&["--connect", ""], "--connect <HOST:PORT>"), (&["--connect", "--foo"], "'--foo'")]
+    {
         let out = mcp(args, &input);
-        assert!(!out.status.success(), "{args:?} must exit non-zero");
+        assert_eq!(out.status.code(), Some(2), "{args:?} is a usage error");
         assert!(out.stdout.is_empty(), "{args:?} must not answer MCP requests: {}", String::from_utf8_lossy(&out.stdout));
         let err = String::from_utf8_lossy(&out.stderr);
-        assert!(err.contains("--connect needs HOST:PORT"), "{args:?}: {err}");
+        assert!(err.contains(named), "{args:?}: {err}");
     }
 }
 
@@ -59,6 +62,7 @@ fn connect_with_address_routes_to_that_endpoint() {
     let addr = listener.local_addr().expect("local addr").to_string();
     let server = std::thread::spawn(move || {
         let (conn, _) = listener.accept().expect("accept");
+        conn.set_read_timeout(Some(std::time::Duration::from_secs(5))).expect("read timeout");
         let mut reader = BufReader::new(conn.try_clone().expect("clone"));
         let mut line = String::new();
         reader.read_line(&mut line).expect("read request");
@@ -66,6 +70,12 @@ fn connect_with_address_routes_to_that_endpoint() {
         let reply = json!({"id": req["id"], "ok": true, "result": {"fixture": "loopback"}});
         let mut w = conn;
         writeln!(w, "{reply}").expect("write reply");
+        // Finish the exchange before dropping the cloned sockets. A bounded wait also makes
+        // a client that never closes fail the test instead of hanging it.
+        w.shutdown(Shutdown::Write).expect("finish reply");
+        let mut trailing = Vec::new();
+        reader.read_to_end(&mut trailing).expect("client closes");
+        assert!(trailing.is_empty(), "one control request is expected");
         req
     });
     let call = r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ui_inspect","arguments":{}}}"#;
